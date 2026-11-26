@@ -510,7 +510,7 @@ document.addEventListener('focusout',()=>{if(dirty&&S.view==='workout')setTimeou
  await new Promise(res=>{const t=idb.transaction('blobs','readonly');const r=t.objectStore('blobs').openCursor();r.onsuccess=()=>{const c=r.result;if(c){URLS[c.key]=URL.createObjectURL(c.value);c.continue()}};t.oncomplete=res;t.onerror=res});
  S.loaded=true;if(!S.config.name){S.view='settings'}render();if(!S.config.name)toast('Poné tu nombre y guardá');
 })();
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 render();
 }
 </script>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#eeeae3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -23,10 +23,10 @@ PICTURE: la tarjeta de "Hoy toca" con la foto del primer ejercicio, y las tablas
 COLOUR and TYPE: blanco + grafito, naranja disco de pesas como único acento; Barlow Condensed para títulos, Barlow para texto.
 LAYOUT: app de una columna, máx. 560px, barra inferior fija con 4 secciones.
 */
-:root{color-scheme:light;--bg:#ffffff;--panel:#f6f6f4;--line:#e6e6e3;--soft:#fff2ea;--ink:#17181c;--mute:#62656c;--acc:#ff5b14;--acc-ink:#c63f00;--dark:#ff5b14;--ok:#0f8a5f}
+:root{color-scheme:light;--page:#eeeae3;--bg:#faf8f4;--panel:#f1ede6;--line:#e0dad0;--soft:#fbeee4;--ink:#24211d;--mute:#6e685f;--acc:#ff5b14;--acc-ink:#c63f00;--dark:#ff5b14;--ok:#0f8a5f}
 
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -37,7 +37,7 @@ h1{font-size:40px}h2{font-size:26px}h3{font-size:20px}
 .mute{color:var(--mute)}.small{font-size:14px}
 .ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;flex:none}
 .ib svg{width:22px;height:22px}
-.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--page);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
 .nav div{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:560px}
 .nav button{border:0;background:none;padding:10px 0 12px;display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--mute)}
 .nav button svg{width:24px;height:24px}
@@ -49,7 +49,7 @@ h1{font-size:40px}h2{font-size:26px}h3{font-size:20px}
 .hero h2{font-size:30px;color:var(--ink)}
 .hero img{width:128px;height:100%;min-height:150px;object-fit:cover;display:block}
 .hero .go{justify-self:start;margin-top:6px;background:var(--acc);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px}
-.rest{background:var(--panel);border-radius:22px;padding:22px;margin:14px 0 8px}
+.rest{background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:22px;margin:14px 0 8px}
 .sec{margin:26px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .lnk{border:0;background:none;color:var(--acc-ink);font-weight:600;padding:8px 0;min-height:44px}
 .item{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;background:var(--bg);width:100%;text-align:left}
@@ -60,7 +60,7 @@ h1{font-size:40px}h2{font-size:26px}h3{font-size:20px}
 .chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;display:grid;place-items:center;color:transparent;flex:none}
 .chk svg{width:22px;height:22px}
 .chk.on{background:var(--ok);border-color:var(--ok);color:#fff}
-.bars{display:grid;gap:14px;background:var(--panel);border-radius:18px;padding:16px}
+.bars{display:grid;gap:14px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:16px}
 .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
 .row{display:flex;justify-content:space-between;gap:10px;font-size:15px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0 16px}
@@ -102,7 +102,7 @@ h1{font-size:40px}h2{font-size:26px}h3{font-size:20px}
 .tabs{display:flex;border-bottom:1px solid var(--line);margin:10px 0 14px;overflow-x:auto}
 .tabs button{border:0;background:none;padding:12px 14px;font-size:18px;color:var(--mute);border-bottom:3px solid transparent;flex:none}
 .tabs button.on{color:var(--ink);border-color:var(--acc);font-weight:600}
-.fig{position:relative;min-height:220px;background:var(--panel);border-radius:18px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:220px;background:var(--bg);border:1px solid var(--line);border-radius:18px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;font-size:17px}.kv b{text-align:right;white-space:nowrap}
 .goal{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:16px;align-items:center;margin-top:10px}
 .ring{width:120px;height:120px}

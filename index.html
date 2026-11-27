@@ -486,7 +486,8 @@ function vSettings(){
  <div class="sec"><h2>Copia de seguridad</h2></div>
  <p class="small mute" style="margin-top:0">Tus datos se guardan solo en este teléfono. Bajá una copia de vez en cuando (incluye fotos, no los videos propios) y guardala en Archivos o en tu mail. Si cambiás de teléfono, la importás y sigue todo igual.</p>
  <div class="acts"><button class="btn ghost" data-export>Bajar copia de seguridad</button><label class="btn ghost" style="text-align:center">Importar copia<input type="file" accept=".json,application/json" id="imp" hidden></label></div>
- <div style="margin:26px 0"><button class="btn" data-savesettings>Guardar ajustes</button></div>`}
+ <div style="margin:26px 0"><button class="btn" data-savesettings>Guardar ajustes</button></div>
+ <p class="small mute" style="text-align:center">Versión ${APPV}</p>`}
 /* ---------- gráficos ---------- */
 let charts=[],obs=[];
 function stopCharts(){obs.forEach(o=>o.disconnect());obs=[];charts=[]}
@@ -665,7 +666,9 @@ document.addEventListener('focusout',()=>{if(dirty&&S.view==='workout')setTimeou
  try{buildFoods(await (await fetch('alimentos.json')).json())}catch(e){buildFoods(null)}
  S.loaded=true;if(!S.config.name){S.view='settings'}render();if(!S.config.name)toast('Poné tu nombre y guardá');
 })();
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
+const APPV='2026.11.27-3';
+if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&S.view!=='workout'){rl=true;location.reload()}had=true});
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{}))}
 render();
 }
 </script>

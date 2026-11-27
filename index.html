@@ -366,8 +366,8 @@ function vFood(){const d=S.fday,t=ymd(new Date()),dt=parse(d),ps=pendingSlot(d),
  ${ps?`<button class="nudge" data-meal="${ps[0]}" data-date="${d}"><span class="dot d-or">${I.cam}</span><span><b>¿Ya comiste? Registrá tu ${esc(ps[1].toLowerCase())}</b><span class="mute small" style="display:block">Sacale una foto y elegí qué fue</span></span>${I.arr}</button>`:''}
  ${SLOTS.map(([k,l])=>{const ms=mealsOn(d).filter(m=>m.slot===k),sum=ms.reduce((n,m)=>n+(+m.kcal||0),0);
   return `<div class="slot"><h3><span>${esc(l)}</span><span class="small mute" style="font:500 14px Barlow,system-ui,sans-serif">${ms.length?fmtK(sum)+' kcal':''}</span></h3>
-  ${ms.map(m=>`<div class="meal">${m.photo&&URLS[m.photo]?`<button style="border:0;padding:0;background:none" data-mphoto="${esc(m.id)}"><img src="${esc(URLS[m.photo])}" alt="Foto de la comida"></button>`:`<span class="ph">${I.cam}</span>`}<span><span style="display:block;line-height:1.3">${esc(m.name)}</span><span class="mute small">${m.items?esc(m.items.map(x=>x.qt).join(' · '))+' · ':m.por&&m.por!==1?'Porción ×'+String(m.por).replace('.',',')+' · ':''}${fmtK(m.prot||0)} g proteína</span></span><b>${fmtK(m.kcal)}</b><button class="mini" data-delmeal="${esc(m.id)}" aria-label="Borrar">×</button></div>`).join('')}
-  <button class="addset" data-meal="${k}" data-date="${d}">+ ${ms.length?'Agregar otra':'Registrar'}</button></div>`}).join('')}
+  ${ms.map(m=>m.skipped?`<div class="meal"><span class="ph" style="font-size:22px">–</span><span><span style="display:block;line-height:1.3">No comí</span><span class="mute small">Cargado como salteado</span></span><b>0</b><button class="mini" data-delmeal="${esc(m.id)}" aria-label="Deshacer">×</button></div>`:`<div class="meal">${m.photo&&URLS[m.photo]?`<button style="border:0;padding:0;background:none" data-mphoto="${esc(m.id)}"><img src="${esc(URLS[m.photo])}" alt="Foto de la comida"></button>`:`<span class="ph">${I.cam}</span>`}<span><span style="display:block;line-height:1.3">${esc(m.name)}</span><span class="mute small">${m.items?esc(m.items.map(x=>x.qt).join(' · '))+' · ':m.por&&m.por!==1?'Porción ×'+String(m.por).replace('.',',')+' · ':''}${fmtK(m.prot||0)} g proteína</span></span><b>${fmtK(m.kcal)}</b><button class="mini" data-delmeal="${esc(m.id)}" aria-label="Borrar">×</button></div>`).join('')}
+  ${ms.some(m=>m.skipped)?'':`<div class="row"><button class="addset" data-meal="${k}" data-date="${d}">+ ${ms.length?'Agregar otra':'Registrar'}</button>${k!=='extra'&&!ms.length?`<button class="addset" style="color:var(--mute)" data-skip="${k}" data-date="${d}">No comí</button>`:''}</div>`}</div>`}).join('')}
  <p class="small mute">Las calorías de las comidas del plan están calculadas con valores estándar de cada alimento cocido; las quemadas son una estimación. Usalas para ver la tendencia, no como números exactos.</p>`}
 let FOODS=[];const FCATS=[];
 function buildFoods(db){FOODS=[];FCATS.length=0;
@@ -391,6 +391,7 @@ function preview(){const el=$('#fpv');if(!el)return;const it=calcItem();el.textC
 function mealSheet(slot,d){S._mph='';S._mslot=slot;S._mday=d;S._mitems=[];
  const lbl=SLOTS.find(x=>x[0]===slot)[1];
  sheet(`<div class="row"><h2>${esc(lbl)}</h2><button class="ib" data-close aria-label="Cerrar">×</button></div>
+ ${slot!=='extra'&&!mealsOn(d).some(m=>m.slot===slot)?`<button class="opt" data-skip="${slot}" data-date="${d}" style="margin:4px 0 14px"><span><b style="white-space:normal">No comí ${esc(lbl.toLowerCase())}</b><small>Queda cargado como salteado, sin foto ni calorías</small></span><span class="mute">–</span></button>`:''}
  <p class="small" style="margin:2px 0 8px"><b>Paso 1 · Foto de la comida</b> <span class="mute">(obligatoria)</span></p>
  <div class="phbox"><span class="ph" id="mPv">${I.cam}</span><div style="display:grid;gap:8px"><label class="btn acc" style="text-align:center">Sacar foto<input type="file" accept="image/*" capture="environment" id="mPh" hidden></label><label class="btn ghost" style="text-align:center">Elegir de la galería<input type="file" accept="image/*" id="mPg" hidden></label></div></div>
  <div id="mb" class="locked">
@@ -670,6 +671,7 @@ document.addEventListener('click',async ev=>{
  if(d.warm){const e=S.active.entries[+d.warm];e.ok=!e.ok;saveActive();render();return}
  if(d.fday){const x=parse(S.fday);x.setDate(x.getDate()+(+d.fday));const n=ymd(x);if(n>ymd(new Date()))return;S.fday=n;render();return}
  if(d.meal){S.fday=d.date||S.fday;return mealSheet(d.meal,d.date||S.fday)}
+ if(d.skip){const dd=d.date||S.fday;if(mealsOn(dd).some(m=>m.slot===d.skip&&m.skipped))return;S.meals.push({id:uid(),d:dd,slot:d.skip,name:'No comí',kcal:0,prot:0,skipped:true,photo:'',t:Date.now()});save('meals');closeSheet();render();toast('Cargado: no comiste '+SLOTS.find(x=>x[0]===d.skip)[1].toLowerCase());checkComplete(dd);return}
  if(d.addi!==undefined){const it=calcItem();if(!it){toast('Elegí un alimento y la cantidad');return}S._mitems.push(it);mlist();$('#fq').value='';foodOpts();toast('Agregado: '+it.n.slice(0,30));return}
  if(d.gq){const u=$('#fu');if([...u.options].some(o=>o.value==='g'))u.value='g';$('#fg').value=d.gq;document.querySelectorAll('[data-gq]').forEach(b=>b.classList.toggle('on',b===t));preview();return}
  if(d.rmi){S._mitems.splice(+d.rmi,1);mlist();return}
@@ -734,7 +736,7 @@ document.addEventListener('focusout',()=>{if(dirty&&S.view==='workout')setTimeou
  try{buildFoods(await (await fetch('alimentos.json')).json())}catch(e){buildFoods(null)}
  S.loaded=true;if(!S.config.name){S.view='settings'}render();if(!S.config.name)toast('Poné tu nombre y guardá');
 })();
-const APPV='2026.11.27-6';
+const APPV='2026.11.27-7';
 if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&S.view!=='workout'){rl=true;location.reload()}had=true});
  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{}))}
 render();

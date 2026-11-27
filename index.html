@@ -314,7 +314,7 @@ function vFood(){const d=S.fday,t=ymd(new Date()),dt=parse(d),ps=pendingSlot(d),
 function mealSheet(slot,d){S._mph='';S._por=1;S._mslot=slot;S._mday=d;
  const lbl=SLOTS.find(x=>x[0]===slot)[1];const plan=PLAN.filter(x=>x.slot===slot);const opts=slot==='extra'?OTROS:plan;
  sheet(`<div class="row"><h2>${esc(lbl)}</h2><button class="ib" data-close aria-label="Cerrar">×</button></div>
- <div class="phbox"><span class="ph" id="mPv">${I.cam}</span><label class="btn acc" style="text-align:center">Sacar foto<input type="file" accept="image/*" capture="environment" id="mPh" hidden></label></div>
+ <div class="phbox"><span class="ph" id="mPv">${I.cam}</span><div style="display:grid;gap:8px"><label class="btn acc" style="text-align:center">Sacar foto<input type="file" accept="image/*" capture="environment" id="mPh" hidden></label><label class="btn ghost" style="text-align:center">Elegir de la galería<input type="file" accept="image/*" id="mPg" hidden></label></div></div>
  <p class="small mute" style="margin:0 0 10px">La foto queda guardada con la comida.</p>
  <div class="field"><span>Porción</span><div class="seg">${[[.5,'½'],[1,'Normal'],[1.5,'×1½'],[2,'×2']].map(([v,l])=>`<button class="${v===1?'on':''}" data-por="${v}">${l}</button>`).join('')}</div></div>
  <h3 style="margin:14px 0 4px">${slot==='extra'?'Antojos y extras':'De tu plan'}</h3>
@@ -609,7 +609,7 @@ document.addEventListener('click',async ev=>{
 document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.in){const[i,j,f]=t.dataset.in.split(':');S.active.entries[+i].sets[+j][f]=t.value.replace(',','.');saveActive()}});
 document.addEventListener('change',async ev=>{const t=ev.target;
  if(t.id==='ph'&&t.files[0]){toast('Subiendo foto…');try{const b=await prepImg(t.files[0],1600);const a=await assets.upload(b);const p={id:uid(),d:ymd(new Date()),asset:a.id};S.photos.push(p);save('photos/'+p.id,p);render();toast('Foto guardada')}catch(e){toast('No se pudo subir la foto')}}
- if(t.id==='mPh'&&t.files[0]){$('#mPv').outerHTML='<span class="ph" id="mPv">…</span>';try{const b=await prepImg(t.files[0],1000);const a=await assets.upload(b);S._mph=a.id;$('#mPv').outerHTML=`<img id="mPv" src="${URLS[a.id]}" alt="Foto de la comida">`;toast('Foto lista: elegí qué comiste')}catch(e){toast('No se pudo guardar la foto')}}
+ if((t.id==='mPh'||t.id==='mPg')&&t.files[0]){$('#mPv').outerHTML='<span class="ph" id="mPv">…</span>';try{const b=await prepImg(t.files[0],1000);const a=await assets.upload(b);S._mph=a.id;$('#mPv').outerHTML=`<img id="mPv" src="${URLS[a.id]}" alt="Foto de la comida">`;toast('Foto lista: elegí qué comiste')}catch(e){toast('No se pudo guardar la foto')}}
  if(t.id==='imp'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(j.app!=='mi-entreno'||!j.config)throw 0;
    for(const[id,du]of Object.entries(j.blobs||{})){const b=await (await fetch(du)).blob();await tx('blobs','readwrite',st=>st.put(b,id));URLS[id]=URL.createObjectURL(b)}
    S.config=j.config;S.sessions=j.sessions||[];S.weights=j.weights||[];S.habits=j.habits||{};S.photos=j.photos||[];S.meals=j.meals||[];S.days=j.days||{};

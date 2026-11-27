@@ -152,6 +152,7 @@ h1{font-size:40px}h2{font-size:26px}h3{font-size:20px}
 .phbox{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;margin:8px 0 4px}
 .phbox img,.phbox .ph{width:96px;height:96px;border-radius:14px;object-fit:cover;background:var(--panel);display:grid;place-items:center;color:var(--mute)}
 .nudge{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:1.5px dashed var(--acc);background:var(--soft);border-radius:16px;padding:12px 14px;margin:10px 0}
+.seg button{font-variant-numeric:tabular-nums}
 .phbox .ph svg{width:34px;height:34px}
 #mb.locked{opacity:.35;pointer-events:none;filter:grayscale(1)}
 .toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#17181c;color:#fff;padding:10px 16px;border-radius:999px;z-index:60;font-size:15px}
@@ -324,9 +325,9 @@ function foodOpts(){const q=norm($('#fq')?.value||'').trim(),c=$('#fc')?.value;
  let list=q?FOODS.filter(f=>q.split(/\s+/).every(w=>f.q.includes(w))).slice(0,120):c?FOODS.filter(f=>f.c===c):[];
  $('#fi').innerHTML=list.length?list.map(f=>`<option value="${f.i}">${esc(f.n)} · ${f.fx?fmtK(f.k)+' kcal':fmtK(f.k)+' kcal/100 g'}</option>`).join(''):`<option value="">${q?'Sin resultados: probá otra palabra':'Buscá o elegí una categoría'}</option>`;
  unitOpts()}
-function unitOpts(){const f=selFood();const u=$('#fu');if(!f){u.innerHTML='';preview();return}
- u.innerHTML=f.fx?`<option value="u">${esc(f.u)}</option>`:(f.u?`<option value="u">${esc(f.u)} (${f.ug} g)</option>`:'')+'<option value="g">gramos</option>';
- $('#fg').value=f.fx||f.u?'1':'100';preview()}
+function unitOpts(){const f=selFood();const u=$('#fu');if(!f){u.innerHTML='';$('#fg').value='';preview();return}
+ u.innerHTML=f.fx?`<option value="u">${esc(f.u)}</option>`:'<option value="g">gramos</option>'+(f.u?`<option value="u">${esc(f.u)} (${f.ug} g)</option>`:'');
+ $('#fg').value=f.fx?'1':'';$('#gch').style.display=f.fx?'none':'';document.querySelectorAll('[data-gq]').forEach(b=>b.classList.remove('on'));preview()}
 function calcItem(){const f=selFood();if(!f)return null;const q=parseFloat(String($('#fg').value).replace(',','.'));if(!(q>0))return null;
  const g=$('#fu').value==='u'?q*(f.fx?100:f.ug):q,kc=f.k*g/100,pr=(f.p||0)*g/100;
  const qt=$('#fu').value==='u'?`${String(q).replace('.',',')} ${f.u}${f.fx?'':` (${fmtK(g)} g)`}`:`${fmtK(g)} g`;
@@ -342,7 +343,8 @@ function mealSheet(slot,d){S._mph='';S._mslot=slot;S._mday=d;S._mitems=[];
  <div class="field"><span>Buscar alimento</span><input id="fq" placeholder="ej. pollo, arroz, milanesa, yogur…" autocomplete="off"></div>
  <div class="field"><span>Categoría</span><select id="fc"><option value="">Elegí una categoría</option>${FCATS.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
  <div class="field"><span>Alimento</span><select id="fi"></select></div>
- <div class="two"><div class="field"><span>Cantidad</span><input id="fg" inputmode="decimal" value="1"></div><div class="field"><span>Medida</span><select id="fu"></select></div></div>
+ <div class="field"><span>Gramos (cocido)</span><div class="seg" id="gch">${[50,100,150,200,250,300,400].map(g=>`<button data-gq="${g}">${g} g</button>`).join('')}</div></div>
+ <div class="two"><div class="field"><span>Cantidad</span><input id="fg" inputmode="decimal" placeholder="ej. 200"></div><div class="field"><span>Medida</span><select id="fu"></select></div></div>
  <p class="small" id="fpv" style="margin:0 0 8px;font-weight:600;color:var(--acc-ink)"></p>
  <button class="btn ghost" data-addi>+ Agregar alimento</button>
  <details style="margin-top:10px"><summary class="lnk" style="cursor:pointer">No está en la lista</summary>
@@ -608,6 +610,7 @@ document.addEventListener('click',async ev=>{
  if(d.fday){const x=parse(S.fday);x.setDate(x.getDate()+(+d.fday));const n=ymd(x);if(n>ymd(new Date()))return;S.fday=n;render();return}
  if(d.meal){S.fday=d.date||S.fday;return mealSheet(d.meal,d.date||S.fday)}
  if(d.addi!==undefined){const it=calcItem();if(!it){toast('Elegí un alimento y la cantidad');return}S._mitems.push(it);mlist();$('#fq').value='';foodOpts();toast('Agregado: '+it.n.slice(0,30));return}
+ if(d.gq){const u=$('#fu');if([...u.options].some(o=>o.value==='g'))u.value='g';$('#fg').value=d.gq;document.querySelectorAll('[data-gq]').forEach(b=>b.classList.toggle('on',b===t));preview();return}
  if(d.rmi){S._mitems.splice(+d.rmi,1);mlist();return}
  if(d.savemeal!==undefined)return addMeal();
  if(d.addcustom!==undefined){const n=$('#cN').value.trim(),kc=$('#cK').value;if(!n||kc===''||!(+kc>=0)){toast('Poné el nombre y las calorías');return}S._mitems.push({n,qt:'cargado a mano',kcal:Math.round(+kc),prot:+$('#cP').value||0});$('#cN').value='';$('#cK').value='';$('#cP').value='';mlist();return}
@@ -643,7 +646,7 @@ document.addEventListener('click',async ev=>{
   const sch={};document.querySelectorAll('[data-sch]').forEach(s=>{if(s.value)sch[s.dataset.sch]={routine:s.value,optional:document.querySelector(`[data-opt="${s.dataset.sch}"]`).checked}});c.schedule=sch;saveConfig();toast('Ajustes guardados');S.view='agenda';render();return}
 });
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='fq')foodOpts();if(t.id==='fg')preview();if(t.dataset.in){const[i,j,f]=t.dataset.in.split(':');S.active.entries[+i].sets[+j][f]=t.value.replace(',','.');saveActive()}});
-document.addEventListener('change',async ev=>{const t=ev.target;if(t.id==='fc'){$('#fq').value='';foodOpts()}if(t.id==='fi')unitOpts();if(t.id==='fu'){const f=selFood();$('#fg').value=t.value==='g'?String(f?.ug||100):'1';preview()}
+document.addEventListener('change',async ev=>{const t=ev.target;if(t.id==='fc'){$('#fq').value='';foodOpts()}if(t.id==='fi')unitOpts();if(t.id==='fu'){$('#fg').value=t.value==='g'?'':'1';document.querySelectorAll('[data-gq]').forEach(b=>b.classList.remove('on'));preview()}
  if(t.id==='ph'&&t.files[0]){toast('Subiendo foto…');try{const b=await prepImg(t.files[0],1600);const a=await assets.upload(b);const p={id:uid(),d:ymd(new Date()),asset:a.id};S.photos.push(p);save('photos/'+p.id,p);render();toast('Foto guardada')}catch(e){toast('No se pudo subir la foto')}}
  if((t.id==='mPh'||t.id==='mPg')&&t.files[0]){$('#mPv').outerHTML='<span class="ph" id="mPv">…</span>';try{const b=await prepImg(t.files[0],1000);const a=await assets.upload(b);S._mph=a.id;$('#mPv').outerHTML=`<img id="mPv" src="${URLS[a.id]}" alt="Foto de la comida">`;$('#mb')?.classList.remove('locked');toast('Foto lista: ahora cargá qué comiste')}catch(e){toast('No se pudo guardar la foto')}}
  if(t.id==='imp'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(j.app!=='mi-entreno'||!j.config)throw 0;
@@ -666,7 +669,7 @@ document.addEventListener('focusout',()=>{if(dirty&&S.view==='workout')setTimeou
  try{buildFoods(await (await fetch('alimentos.json')).json())}catch(e){buildFoods(null)}
  S.loaded=true;if(!S.config.name){S.view='settings'}render();if(!S.config.name)toast('Poné tu nombre y guardá');
 })();
-const APPV='2026.11.27-3';
+const APPV='2026.11.27-4';
 if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&S.view!=='workout'){rl=true;location.reload()}had=true});
  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{}))}
 render();

@@ -315,20 +315,19 @@ function vFood(){const d=S.fday,t=ymd(new Date()),dt=parse(d),ps=pendingSlot(d),
  <p class="small mute">Las calorías de las comidas del plan están calculadas con valores estándar de cada alimento cocido; las quemadas son una estimación. Usalas para ver la tendencia, no como números exactos.</p>`}
 let FOODS=[];const FCATS=[];
 function buildFoods(db){FOODS=[];FCATS.length=0;
- FCATS.push('Comidas de tu plan');PLAN.forEach(x=>FOODS.push({c:'Comidas de tu plan',n:`${SLOTS.find(s=>s[0]===x.slot)[1]} día ${x.day}: ${x.name}`,k:x.kcal,p:x.prot,u:'porción',ug:100,fx:1,slot:x.slot}));
- FCATS.push('Antojos del manual');OTROS.slice(0,9).forEach(x=>FOODS.push({c:'Antojos del manual',n:x.name,k:x.kcal,p:x.prot,u:'unidad',ug:100,fx:1}));
+ FCATS.push('Golosinas y postres de marca');OTROS.slice(0,9).forEach(x=>FOODS.push({c:'Golosinas y postres de marca',n:x.name,k:x.kcal,p:x.prot,u:'unidad',ug:100,fx:1}));
  for(const[c,items]of (db?.cats||[])){FCATS.push(c);for(const[n,k,p,u,ug]of items)FOODS.push({c,n,k,p,u:u||'',ug:ug||0})}
  FOODS.forEach((f,i)=>{f.i=i;f.q=f.n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')})}
+const selFood=()=>{const v=$('#fi')?.value;return v===''||v==null?null:FOODS[+v]};
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 function foodOpts(){const q=norm($('#fq')?.value||'').trim(),c=$('#fc')?.value;
- let list=q?FOODS.filter(f=>q.split(/\s+/).every(w=>f.q.includes(w))).slice(0,120):FOODS.filter(f=>f.c===c);
- if(!q&&c==='Comidas de tu plan')list.sort((a,b)=>(b.slot===S._mslot)-(a.slot===S._mslot));
- $('#fi').innerHTML=list.length?list.map(f=>`<option value="${f.i}">${esc(f.n)} · ${f.fx?fmtK(f.k)+' kcal':fmtK(f.k)+' kcal/100 g'}</option>`).join(''):'<option value="">Sin resultados</option>';
+ let list=q?FOODS.filter(f=>q.split(/\s+/).every(w=>f.q.includes(w))).slice(0,120):c?FOODS.filter(f=>f.c===c):[];
+ $('#fi').innerHTML=list.length?list.map(f=>`<option value="${f.i}">${esc(f.n)} · ${f.fx?fmtK(f.k)+' kcal':fmtK(f.k)+' kcal/100 g'}</option>`).join(''):`<option value="">${q?'Sin resultados: probá otra palabra':'Buscá o elegí una categoría'}</option>`;
  unitOpts()}
-function unitOpts(){const f=FOODS[+$('#fi').value];const u=$('#fu');if(!f){u.innerHTML='';preview();return}
+function unitOpts(){const f=selFood();const u=$('#fu');if(!f){u.innerHTML='';preview();return}
  u.innerHTML=f.fx?`<option value="u">${esc(f.u)}</option>`:(f.u?`<option value="u">${esc(f.u)} (${f.ug} g)</option>`:'')+'<option value="g">gramos</option>';
  $('#fg').value=f.fx||f.u?'1':'100';preview()}
-function calcItem(){const f=FOODS[+$('#fi')?.value];if(!f)return null;const q=parseFloat(String($('#fg').value).replace(',','.'));if(!(q>0))return null;
+function calcItem(){const f=selFood();if(!f)return null;const q=parseFloat(String($('#fg').value).replace(',','.'));if(!(q>0))return null;
  const g=$('#fu').value==='u'?q*(f.fx?100:f.ug):q,kc=f.k*g/100,pr=(f.p||0)*g/100;
  const qt=$('#fu').value==='u'?`${String(q).replace('.',',')} ${f.u}${f.fx?'':` (${fmtK(g)} g)`}`:`${fmtK(g)} g`;
  return{n:f.n.replace(/^.*día [AB]: /,''),qt,kcal:Math.round(kc),prot:Math.round(pr*10)/10}}
@@ -341,7 +340,7 @@ function mealSheet(slot,d){S._mph='';S._mslot=slot;S._mday=d;S._mitems=[];
  <div id="mb" class="locked">
  <p class="small" style="margin:16px 0 8px"><b>Paso 2 · ¿Qué comiste?</b> <span class="mute">Agregá cada alimento con su cantidad</span></p>
  <div class="field"><span>Buscar alimento</span><input id="fq" placeholder="ej. pollo, arroz, milanesa, yogur…" autocomplete="off"></div>
- <div class="field"><span>Categoría</span><select id="fc">${FCATS.map(c=>`<option ${c==='Comidas de tu plan'?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+ <div class="field"><span>Categoría</span><select id="fc"><option value="">Elegí una categoría</option>${FCATS.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
  <div class="field"><span>Alimento</span><select id="fi"></select></div>
  <div class="two"><div class="field"><span>Cantidad</span><input id="fg" inputmode="decimal" value="1"></div><div class="field"><span>Medida</span><select id="fu"></select></div></div>
  <p class="small" id="fpv" style="margin:0 0 8px;font-weight:600;color:var(--acc-ink)"></p>
@@ -643,7 +642,7 @@ document.addEventListener('click',async ev=>{
   const sch={};document.querySelectorAll('[data-sch]').forEach(s=>{if(s.value)sch[s.dataset.sch]={routine:s.value,optional:document.querySelector(`[data-opt="${s.dataset.sch}"]`).checked}});c.schedule=sch;saveConfig();toast('Ajustes guardados');S.view='agenda';render();return}
 });
 document.addEventListener('input',ev=>{const t=ev.target;if(t.id==='fq')foodOpts();if(t.id==='fg')preview();if(t.dataset.in){const[i,j,f]=t.dataset.in.split(':');S.active.entries[+i].sets[+j][f]=t.value.replace(',','.');saveActive()}});
-document.addEventListener('change',async ev=>{const t=ev.target;if(t.id==='fc'){$('#fq').value='';foodOpts()}if(t.id==='fi')unitOpts();if(t.id==='fu'){const f=FOODS[+$('#fi').value];$('#fg').value=t.value==='g'?String(f?.ug||100):'1';preview()}
+document.addEventListener('change',async ev=>{const t=ev.target;if(t.id==='fc'){$('#fq').value='';foodOpts()}if(t.id==='fi')unitOpts();if(t.id==='fu'){const f=selFood();$('#fg').value=t.value==='g'?String(f?.ug||100):'1';preview()}
  if(t.id==='ph'&&t.files[0]){toast('Subiendo foto…');try{const b=await prepImg(t.files[0],1600);const a=await assets.upload(b);const p={id:uid(),d:ymd(new Date()),asset:a.id};S.photos.push(p);save('photos/'+p.id,p);render();toast('Foto guardada')}catch(e){toast('No se pudo subir la foto')}}
  if((t.id==='mPh'||t.id==='mPg')&&t.files[0]){$('#mPv').outerHTML='<span class="ph" id="mPv">…</span>';try{const b=await prepImg(t.files[0],1000);const a=await assets.upload(b);S._mph=a.id;$('#mPv').outerHTML=`<img id="mPv" src="${URLS[a.id]}" alt="Foto de la comida">`;$('#mb')?.classList.remove('locked');toast('Foto lista: ahora cargá qué comiste')}catch(e){toast('No se pudo guardar la foto')}}
  if(t.id==='imp'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(j.app!=='mi-entreno'||!j.config)throw 0;

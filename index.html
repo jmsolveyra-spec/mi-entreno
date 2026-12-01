@@ -276,7 +276,7 @@ function weekData(off){const wd=weekDays(off),t=ymd(new Date()),h=new Date().get
  const ss=realSessions().filter(x=>wd.includes(x.date));
  const pl=ev.filter(trainDay),dn=ev.filter(d=>sessionsOn(d).length).length,tr=ev.filter(d=>sessionsOn(d).length),cd=tr.filter(d=>S.habits[d]?.post).length;
  if(!pl.length&&!dn&&!ss.length)return null;
- const parts=[];parts.push({label:'Entrenamientos',pct:Math.min(1,dn/Math.max(1,pl.length)),detail:pl.length?`${dn} de ${pl.length} terminados`:`${dn} terminado${dn>1?'s':''} (día extra)`,w:80,dn,pl:pl.length});
+ const parts=[];parts.push({label:'Entrenamientos',pct:Math.min(1,dn/Math.max(1,pl.length)),detail:pl.length?`${dn} de ${pl.length} terminados`:`${dn} terminado${dn>1?'s':''}, en día extra`,w:80,dn,pl:pl.length});
  if(tr.length)parts.push({label:'Cardio post gym',pct:cd/tr.length,detail:`${cd} de ${tr.length} entrenamientos`,w:20,cd,n:tr.length});
  const W=parts.reduce((n,x)=>n+x.w,0),prs=ss.flatMap(sessionPRs),V=ss.reduce((n,x)=>n+vol(x),0),N=ss.reduce((n,x)=>n+nsets(x),0),M=ss.reduce((n,x)=>n+(+x.mins||0),0);
  const pw=wd.map(d=>{const x=parse(d);x.setDate(x.getDate()-7);return ymd(x)}),pV=realSessions().filter(x=>pw.includes(x.date)).reduce((n,x)=>n+vol(x),0);
@@ -286,7 +286,7 @@ const pc=x=>x>=0.995?'100%':Math.round(x*100)+'%';
 function reportText(r){const a=parse(r.wd[0]),z=parse(r.wd[6]),L=[];
  L.push(`Semana del ${a.getDate()} ${MON[a.getMonth()].slice(0,3)} al ${z.getDate()} ${MON[z.getMonth()].slice(0,3)}: ${r.score}% de adherencia.`);
  const g=r.parts[0],c=r.parts[1];L.push(`${r.off===0?'Hasta hoy: ':''}${pc(g.pct)} en entrenamiento (${g.detail})${c?` y cardio post gym en ${c.cd} de ${c.n}`:''}.`);
- if(r.N)L.push(`Hiciste ${r.N} series y levantaste ${fmtK(r.V)} kg en total${r.pV?` (${r.V>=r.pV?'+':'−'}${Math.round(Math.abs(r.V-r.pV)/r.pV*100)}% que la semana anterior)`:''}${r.M?` en ${fmtK(r.M)} minutos`:''}.`);
+ if(r.N)L.push(`Hiciste ${r.N} series${r.M?` en ${fmtK(r.M)} minutos de entrenamiento`:''}.`);
  if(r.prs.length)L.push(`Récords (${r.prs.length}): `+r.prs.slice(0,6).map(x=>`${x.name}, ${x.txt}`).join(' · ')+(r.prs.length>6?' …':'')+'.');
  else if(r.N)L.push('Sin récords nuevos esta semana: probá sumar 1 repetición o 2,5 kg donde llegaste al tope.');
  if(r.w0&&r.w1&&r.w0!==r.w1){const df=r.w1.kg-r.w0.kg;L.push(`Peso corporal: ${kg(r.w0.kg)} → ${kg(r.w1.kg)} kg (${df>0?'+':'−'}${kg(Math.abs(Math.round(df*10)/10))}).`)}else if(r.w1)L.push(`Peso corporal: ${kg(r.w1.kg)} kg.`);
@@ -294,13 +294,13 @@ function reportText(r){const a=parse(r.wd[0]),z=parse(r.wd[6]),L=[];
  return L}
 function reportCard(r,title){return `<div class="card"><div class="row" style="align-items:center"><b>${esc(title)}</b><span class="big" style="font-size:40px">${r.score}%</span></div>
  ${r.parts.map(p=>`<div class="row small" style="margin-top:8px"><span>${esc(p.label)}</span><b>${pc(p.pct)}</b></div><div class="bar" style="height:7px"><i style="width:${Math.round(p.pct*100)}%;${p.pct>=.995?'background:var(--ok)':''}"></i></div><div class="small mute">${esc(p.detail)}</div>`).join('')}
- <div class="kc"><div><b>${r.N}</b><span>series</span></div><div><b>${r.V>=1e4?fmtK(r.V/1000)+' t':fmtK(r.V)}</b><span>${r.V>=1e4?'toneladas':'kg levantados'}</span></div><div><b>${r.prs.length}</b><span>récords</span></div></div>
+ <div class="kc"><div><b>${r.N}</b><span>series</span></div><div><b>${r.M?fmtK(r.M):'–'}</b><span>minutos</span></div><div><b>${r.prs.length}</b><span>récords</span></div></div>
  <div class="note" style="margin-top:12px">${reportText(r).map(x=>`<p style="margin:0 0 6px">${esc(x)}</p>`).join('')}</div>
  <button class="addset" data-copyrep="${r.off}">Copiar reporte</button></div>`}
 function weekCard(){const r=weekData(0);if(!r)return `<div class="bars"><p class="small mute" style="margin:0">Todavía no entrenaste esta semana.</p></div>`;const g=r.parts[0];
  return `<div class="bars"><div class="row" style="align-items:end"><span class="big">${r.score}%</span><span class="mute small" style="text-align:right">${esc(g.detail)}</span></div>
  ${r.parts.map(x=>`<div><div class="row"><span>${esc(x.label)}</span><b>${pc(x.pct)}</b></div><div class="bar"><i style="width:${Math.round(x.pct*100)}%;${x.pct>=.995?'background:var(--ok)':''}"></i></div></div>`).join('')}
- <div class="kc" style="margin-top:0"><div><b>${r.N}</b><span>series</span></div><div><b>${r.V>=1e4?fmtK(r.V/1000)+' t':fmtK(r.V)}</b><span>${r.V>=1e4?'toneladas':'kg levantados'}</span></div><div><b>${r.prs.length}</b><span>récords</span></div></div></div>`}
+ <div class="kc" style="margin-top:0"><div><b>${r.N}</b><span>series</span></div><div><b>${r.M?fmtK(r.M):'–'}</b><span>minutos</span></div><div><b>${r.prs.length}</b><span>récords</span></div></div></div>`}
 function monthData(){const ws=[0,-1,-2,-3].map(weekData).filter(Boolean);if(!ws.length)return null;
  return{weeks:ws,score:Math.round(ws.reduce((n,w)=>n+w.score,0)/ws.length),V:ws.reduce((n,w)=>n+w.V,0),N:ws.reduce((n,w)=>n+w.N,0),prs:ws.reduce((n,w)=>n+w.prs.length,0),dn:ws.reduce((n,w)=>n+w.parts[0].dn,0),pl:ws.reduce((n,w)=>n+w.parts[0].pl,0),trend:ws.length>1?ws[0].score-ws[1].score:null}}
 function exStats(key){const h=history(key).filter(x=>x.sets.some(y=>+y.kg>0));if(!h.length)return null;
@@ -309,8 +309,8 @@ function exStats(key){const h=history(key).filter(x=>x.sets.some(y=>+y.kg>0));if
 function finishSheet(s){const prs=sessionPRs(s),pv=prevSame(s),v=vol(s),pvv=pv?vol(pv):0,d=s.date;
  sheet(`<div style="text-align:center;padding:6px 0"><div class="dot d-ok" style="width:72px;height:72px;margin:0 auto 12px">${I.chk.replace('<svg ','<svg style="width:38px;height:38px" ')}</div>
  <h1 style="font-size:38px">¡Entrenamiento terminado!</h1><p class="mute" style="margin:6px 0 14px">${esc(s.routineName)}</p>
- <div class="kc"><div><b>${s.mins||'–'}</b><span>minutos</span></div><div><b>${nsets(s)}</b><span>series</span></div><div><b>${fmtK(v)}</b><span>kg levantados</span></div></div>
- ${pv&&pvv?`<p class="small" style="margin:12px 0 0">${v>=pvv?'+':'−'}${Math.round(Math.abs(v-pvv)/pvv*100)}% de volumen que la vez anterior (${fdate(pv.date)}${pv.initial?', registro inicial':''}).</p>`:''}</div>
+ <div class="kc"><div><b>${s.mins||'–'}</b><span>minutos</span></div><div><b>${nsets(s)}</b><span>series</span></div><div><b>${prs.length}</b><span>récords</span></div></div>
+</div>
  ${prs.length?`<div class="card" style="border-color:var(--acc)"><b>Récords nuevos (${prs.length})</b>${prs.map(x=>`<div class="row small" style="margin-top:6px"><span>${esc(x.name)}</span><span style="text-align:right">${esc(x.txt)}</span></div>`).join('')}</div>`:''}
  ${S.config.habits.some(h=>h.id==='post')?`<div class="item" style="margin-top:12px"><span class="dot d-dk">${I.bike}</span><span><b>Cardio post gym</b><span class="mute small">15 min de cinta o bici</span></span><button class="chk ${S.habits[d]?.post?'on':''}" data-habit="post" data-date="${d}" aria-label="Marcar cardio">${I.chk}</button></div>`:''}
  <div class="acts"><button class="btn" data-close>Listo</button></div>`)}
@@ -418,9 +418,9 @@ function vEvo(){
   <table class="hist"><tbody>${w.slice().reverse().map(x=>`<tr><td>${fdate(x.d)}</td><td class="n"><b>${kg(x.kg)} kg</b></td><td class="n"><button class="mini" data-delw="${esc(x.d)}" aria-label="Borrar registro">×</button></td></tr>`).join('')||'<tr><td class="mute">Sin registros todavía.</td></tr>'}</tbody></table>`}
  else if(S.evoTab==='adh'){const m=monthData();const rows=[0,-1,-2,-3,-4,-5,-6,-7].map(o=>weekData(o)).filter(r=>r&&(r.off===0||r.ss.length));
   b=`${m?`<div class="card" style="border-color:var(--acc)"><div class="row" style="align-items:center"><b>${m.weeks.length>1?`Últimas ${m.weeks.length} semanas`:'Desde que empezaste'}</b><span class="big" style="font-size:40px">${m.score}%</span></div>
-   <div class="kc"><div><b>${m.pl?m.dn+'/'+m.pl:m.dn}</b><span>entrenamientos</span></div><div><b>${m.V>=1e4?fmtK(m.V/1000)+' t':fmtK(m.V)}</b><span>${m.V>=1e4?'toneladas':'kg levantados'}</span></div><div><b>${m.prs}</b><span>récords</span></div></div>
+   <div class="kc"><div><b>${m.pl?m.dn+'/'+m.pl:m.dn}</b><span>entrenamientos</span></div><div><b>${m.N}</b><span>series</span></div><div><b>${m.prs}</b><span>récords</span></div></div>
    ${m.trend!=null?`<p class="small" style="margin:10px 0 0">${m.trend>0?`Esta semana vas ${m.trend} puntos arriba de la anterior.`:m.trend<0?`Esta semana vas ${-m.trend} puntos abajo de la anterior.`:'Igual que la semana anterior.'}</p>`:''}</div>`:''}
-  <p class="mute small">Adherencia: entrenamientos terminados sobre los programados (80%) y cardio post gym (20%). Volumen = repeticiones × kilos de todas las series tildadas.</p>`+(rows.map(r=>reportCard(r,r.off===0?'Esta semana':r.off===-1?'Semana pasada':`Hace ${-r.off} semanas`)).join('')||'<div class="empty">Todavía no hay entrenamientos esta semana.</div>')}
+  <p class="mute small">Adherencia: entrenamientos terminados sobre los programados (80%) y cardio post gym (20%).</p>`+(rows.map(r=>reportCard(r,r.off===0?'Esta semana':r.off===-1?'Semana pasada':`Hace ${-r.off} semanas`)).join('')||'<div class="empty">Todavía no hay entrenamientos esta semana.</div>')}
  else if(S.evoTab==='ej'){const all=new Map();S.config.routines.forEach(r=>r.items.forEach(x=>{if(x.group!=='warm'&&!all.has(x.key))all.set(x.key,x)}));
   b=`<p class="mute small" style="margin-top:0">Mejor peso de cada ejercicio y cuánto subiste desde el primer registro. Tocá uno para ver su gráfico e historial.</p>`+[...all.values()].map(x=>{const st=exStats(x.key);return `<button class="pr" data-exkey="${esc(x.key)}"><span>${esc(x.name)}${st?`<span class="mute small" style="display:block">${st.diff>0?`<span class="up">+${kg(Math.round(st.diff*10)/10)} kg</span> desde el inicio · `:''}1RM est. ${fmtK(st.be.e)} kg</span>`:'<span class="mute small" style="display:block">Sin registros</span>'}</span><b>${st?kg(st.best.w)+' kg':'–'}</b></button>`}).join('')}
  else if(S.evoTab==='fotos'){const by={};for(const p of [...S.photos].sort((a,c)=>c.d.localeCompare(a.d))){const k=p.d.slice(0,7);(by[k]=by[k]||[]).push(p)}
@@ -628,7 +628,7 @@ document.addEventListener('focusout',()=>{if(dirty&&S.view==='workout')setTimeou
  if(!S.config.routineSince){S.config.routineSince=S.config.since;kvPut('config',S.config)}
  S.loaded=true;if(!S.config.name){S.view='settings'}render();if(!S.config.name)toast('Poné tu nombre y guardá');
 })();
-const APPV='2026.12.01-1';
+const APPV='2026.12.01-2';
 if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&S.view!=='workout'){rl=true;location.reload()}had=true});
  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{}))}
 render();

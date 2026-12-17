@@ -1,16 +1,26 @@
 {
-  "name": "Mi Entreno",
-  "short_name": "Mi Entreno",
-  "description": "Rutinas, agenda y registro de pesos",
+  "name": "Rumbo al Cruce 27",
+  "short_name": "Cruce 27",
+  "description": "Plan de fuerza y seguimiento rumbo a El Cruce 2027",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#eeeae3",
-  "theme_color": "#eeeae3",
+  "background_color": "#22384a",
+  "theme_color": "#22384a",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }
